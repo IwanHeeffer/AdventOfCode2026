@@ -1,0 +1,27 @@
+# Dependencies & build
+node_modules/
+dist/
+build/
+.tsbuildinfo
+
+# Puzzle inputs (persoonlijk, dagelijks veranderend)
+**/input.txt
+**/*.input
+
+# Environment & secrets
+.env
+.env.local
+.env.*.local
+
+# IDE & OS
+.vscode/settings.json
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+
+# Coverage & logs
+coverage/
+*.log

@@ -1,0 +1,30 @@
+{
+  "name": "adventofcode2026",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/IwanHeeffer/AdventOfCode2026.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/IwanHeeffer/AdventOfCode2026/issues"
+  },
+  "homepage": "https://github.com/IwanHeeffer/AdventOfCode2026#readme",
+  "devDependencies": {
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
+  },
+  "scripts": {
+  "run:day": "tsx src/days/$npm_config_day/index.ts",
+  "test": "vitest"
+  }
+}

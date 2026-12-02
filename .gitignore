@@ -5,8 +5,8 @@ build/
 .tsbuildinfo
 
 # Puzzle inputs (persoonlijk, dagelijks veranderend)
-**/input.txt
-**/*.input
+# **/input.txt
+# **/*.input
 
 # Environment & secrets
 .env

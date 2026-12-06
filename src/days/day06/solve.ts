@@ -1,3 +1,5 @@
+/*
+// Code vanuit Ornith
 
 import { readFileSync } from 'fs';
 import path from 'path';
@@ -366,4 +368,154 @@ function printGrid(positions: Map<number, Position>, width: number, height: numb
 
 // Voer de oplossing uit
 solveDay6();
+*/
 
+// Code door Gemini
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
+
+type Point = { x: number; y: number };
+type Graph = Map<string, Set<string>>;
+
+function parseGraph(input: string): Graph {
+  const adj: Graph = new Map();
+
+  const addEdge = (u: string, v: string) => {
+    let setU = adj.get(u);
+    if (!setU) {
+      setU = new Set();
+      adj.set(u, setU);
+    }
+    setU.add(v);
+  };
+
+  for (const rawLine of input.split(/\r?\n/)) {
+    const line = rawLine.trim();
+    if (!line) continue;
+
+    const [node, neighborsStr] = line.split("-");
+    const u = node.trim();
+
+    for (const rawNeighbor of neighborsStr.split(",")) {
+      const v = rawNeighbor.trim();
+      if (!v) continue;
+      addEdge(u, v);
+      addEdge(v, u);
+    }
+  }
+
+  return adj;
+}
+
+function bfsDistances(adj: Graph, start: string): Map<string, number> {
+  const dist = new Map<string, number>([[start, 0]]);
+  const queue: string[] = [start];
+  let head = 0;
+
+  while (head < queue.length) {
+    const current = queue[head++];
+    const nextDist = dist.get(current)! + 1;
+
+    for (const neighbor of adj.get(current)!) {
+      if (!dist.has(neighbor)) {
+        dist.set(neighbor, nextDist);
+        queue.push(neighbor);
+      }
+    }
+  }
+
+  return dist;
+}
+
+function solveDay06(input: string) {
+  const adj = parseGraph(input);
+  const n = Math.round(Math.sqrt(adj.size));
+  const maxIdx = n - 1;
+
+  // Zoek een eerste hoekpunt C0 (graad 2)
+  let c0 = "";
+  for (const [node, neighbors] of adj) {
+    if (neighbors.size === 2) {
+      c0 = node;
+      break;
+    }
+  }
+
+  const dist0 = bfsDistances(adj, c0);
+
+  // Zoek een aanliggend hoekpunt C1 (graad 2 op afstand N - 1 van C0)
+  let c1 = "";
+  for (const [node, neighbors] of adj) {
+    if (neighbors.size === 2 && dist0.get(node) === maxIdx) {
+      c1 = node;
+      break;
+    }
+  }
+
+  const dist1 = bfsDistances(adj, c1);
+
+  const getCanonical = (id: string): Point => {
+    const d0 = dist0.get(id)!;
+    const d1 = dist1.get(id)!;
+    return {
+      x: (d0 - d1 + maxIdx) / 2,
+      y: (d0 + d1 - maxIdx) / 2,
+    };
+  };
+
+  // --- Part 1: unieke knoop exact in het midden ---
+  const mid = maxIdx / 2;
+  let part1 = "";
+  for (const node of adj.keys()) {
+    const p = getCanonical(node);
+    if (p.x === mid && p.y === mid) {
+      part1 = node;
+      break;
+    }
+  }
+
+  // --- Part 2: affiene transformatie op basis van lichten 1, 2 en 3 ---
+  const p1 = getCanonical("1");
+  const p2 = getCanonical("2");
+  const p3 = getCanonical("3");
+  const pTarget = getCanonical("2026");
+
+  const t1: Point = { x: 47, y: 30 };
+  const t2: Point = { x: 29, y: 59 };
+  const t3: Point = { x: 56, y: 35 };
+
+  const du2 = p2.x - p1.x;
+  const dw2 = p2.y - p1.y;
+  const du3 = p3.x - p1.x;
+  const dw3 = p3.y - p1.y;
+
+  const det = du2 * dw3 - dw2 * du3;
+
+  const dx2 = t2.x - t1.x;
+  const dx3 = t3.x - t1.x;
+  const dy2 = t2.y - t1.y;
+  const dy3 = t3.y - t1.y;
+
+  const a = (dx2 * dw3 - dx3 * dw2) / det;
+  const b = (du2 * dx3 - du3 * dx2) / det;
+  const c = (dy2 * dw3 - dy3 * dw2) / det;
+  const d = (du2 * dy3 - du3 * dy2) / det;
+
+  const duT = pTarget.x - p1.x;
+  const dwT = pTarget.y - p1.y;
+
+  const targetX = Math.round(t1.x + a * duT + b * dwT);
+  const targetY = Math.round(t1.y + c * duT + d * dwT);
+
+  return {
+    part1,
+    part2: `${targetX},${targetY}`,
+  };
+}
+
+const inputPath = resolve("./src/days/day06/input.txt");
+const input = readFileSync(inputPath, "utf-8");
+
+const { part1, part2 } = solveDay06(input);
+console.log("Part 1:", part1);
+console.log("Part 2:", part2);
